@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Stemail for Gmail</title>
+<link rel="stylesheet" href="popup.css">
+<body>
+<main>
+  <header>
+    <h1 id="title">Gmail</h1>
+    <button id="again" title="Check now" aria-label="Check now"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/></svg></button>
+    <button id="gear" title="Settings" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+  </header>
+  <p id="note" role="status" hidden></p>
+  <section id="mails" aria-label="Unread emails"></section>
+  <section id="settings" aria-label="Settings" hidden>
+    <label class="option"><span>Notifications<small>When new mail arrives</small></span><input type="checkbox" role="switch" id="notify"></label>
+    <label class="option"><span>Show sender and subject<small>Turn off to keep notifications private</small></span><input type="checkbox" role="switch" id="details"></label>
+    <label class="option"><span>Check for mail</span><select id="every"><option value="1">Every minute</option><option value="5">Every 5 minutes</option><option value="15">Every 15 minutes</option></select></label>
+    <div id="looks" role="group" aria-label="Colors"></div>
+  </section>
+</main>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

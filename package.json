@@ -1,0 +1,16 @@
+{
+  "name": "stemail-for-gmail",
+  "version": "0.1.0",
+  "description": "Unread Gmail on your browser's toolbar.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/feed.test.js test/check.test.js",
+    "test:chrome": "node test/chrome.js",
+    "test:firefox": "node test/firefox.js",
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}
