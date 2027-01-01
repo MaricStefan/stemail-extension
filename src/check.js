@@ -42,6 +42,18 @@ export async function check(before, { fetcher = fetch, search = false, now = Dat
   return { state: { status: accounts.length ? 'ok' : 'out', accounts, checked: now }, fresh: fresh.sort((a, b) => b.at - a.at) };
 }
 
+const HIDE_FOR = 5 * 60_000;
+export const nameOf = (account, mail) => `${account.email}|${mail.id}|${mail.at}`;
+/** done: { name: time } of emails just dealt with. Gmail's feed can list them a little longer, so they are left out here. */
+export function withoutDone(state, done, now = Date.now()) {
+  const gone = (account, mail) => now - (done[nameOf(account, mail)] ?? -Infinity) < HIDE_FOR;
+  return { ...state, accounts: state.accounts.map((account) => {
+    const mails = account.mails.filter((m) => !gone(account, m));
+    return { ...account, mails, unread: Math.max(mails.length, account.unread - (account.mails.length - mails.length)) };
+  }) };
+}
+export const stillDone = (done, now = Date.now()) => Object.fromEntries(Object.entries(done).filter(([, at]) => now - at < HIDE_FOR));
+
 export const unreadIn = (state) => (state?.accounts ?? []).reduce((sum, a) => sum + a.unread, 0);
 
 /** What to put in notifications: up to three emails one by one, more as a single line. */

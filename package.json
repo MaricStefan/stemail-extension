@@ -1,11 +1,11 @@
 {
   "name": "stemail-for-gmail",
-  "version": "0.1.1",
+  "version": "0.2.1",
   "description": "Unread Gmail on your browser's toolbar.",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test/feed.test.js test/check.test.js",
+    "test": "node --test test/feed.test.js test/check.test.js test/act.test.js",
     "test:chrome": "node test/chrome.js",
     "test:firefox": "node test/firefox.js",
     "build": "node build.js"

@@ -20,12 +20,59 @@ function when(at) {
 }
 const hue = (word) => [...word].reduce((sum, c) => (sum * 31 + c.codePointAt(0)) % 360, 7);
 
-function mailRow(mail) {
+const ACTIONS = [
+  ['read', 'Mark as read', 'M4 12.5l5 5L20 6.5'],
+  ['spam', 'Report spam', 'M8 3h8l5 5v8l-5 5H8l-5-5V8zM12 8v5M12 16.5v.1'],
+  ['trash', 'Delete', 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'],
+];
+function icon(path) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  line.setAttribute('d', path);
+  svg.append(line);
+  return svg;
+}
+let trouble = '';
+let allow = null; // the account Gmail wants an approval for
+const readNow = new Map(); // emails marked as read since the popup opened; they stay in the list, faded
+const busy = new Set(); // emails being dealt with; the list can be drawn again meanwhile
+async function deal(action, account, mail) {
+  const name = `${account.index}|${mail.id}`;
+  trouble = '';
+  allow = null;
+  busy.add(name);
+  await draw();
+  const result = await send({ type: 'act', action, index: account.index, id: mail.id });
+  busy.delete(name);
+  if (result === 'ok' && action === 'read') readNow.set(name, { ...mail, index: account.index, read: true });
+  if (result === 'open') trouble = 'Gmail has to be opened in this browser first. Open your inbox, then try again.';
+  else if (result === 'allow') {
+    trouble = `Gmail wants your approval once before Stemail can do that for ${account.email || 'this account'}.`;
+    allow = account.index;
+  } else if (typeof result === 'string' && result.startsWith('failed: ')) trouble = `Gmail didn’t accept that. Reason: ${result.slice(8)}.`;
+  // Only an older background script gives no reason: the browser keeps it until the extension is reloaded.
+  else if (result !== 'ok') trouble = 'Stemail was updated, but the browser still runs the old version. Reload Stemail on the browser’s extensions page.';
+  await draw();
+}
+
+function mailRow(mail, account) {
+  const row = make('div', { className: 'row' }, openButton(mail));
+  row.classList.toggle('read', Boolean(mail.read));
+  if (!mail.thread || mail.read) return row;
+  row.classList.toggle('busy', busy.has(`${account.index}|${mail.id}`));
+  row.inert = row.classList.contains('busy');
+  row.append(make('div', { className: 'acts' }, ...ACTIONS.map(([action, words, path]) => make('button', { type: 'button', title: words, ariaLabel: `${words}: ${mail.subject || '(no subject)'}`, onclick: () => deal(action, account, mail) }, icon(path)))));
+  return row;
+}
+/** The unread emails, with those marked as read a moment ago still in their places. */
+const listed = (account) => [...account.mails, ...[...readNow.values()].filter((m) => m.index === account.index && !account.mails.some((n) => n.id === m.id))].sort((a, b) => b.at - a.at);
+function openButton(mail) {
   const mark = make('i', { textContent: ([...mail.from.replace(/^[^\p{L}\p{N}]+/u, '')][0] ?? '?').toUpperCase(), ariaHidden: 'true' });
   mark.style.background = `hsl(${hue(mail.address || mail.from)} 45% 38%)`;
   return make('button', { type: 'button', className: 'mail', title: mail.subject, onclick: () => go({ type: 'mail', link: mail.link }) },
     mark, make('strong', { textContent: mail.from || 'Unknown sender' }), make('time', { textContent: mail.at ? when(mail.at) : '' }),
-    make('span', { textContent: mail.subject || '(no subject)' }), make('small', { textContent: mail.preview }));
+    make('span', { textContent: mail.subject || '(no subject)' }, ...(mail.read ? [] : [make('em', { title: 'Unread', ariaLabel: 'Unread', role: 'img' })])), make('small', { textContent: mail.preview }));
 }
 
 function show(state) {
@@ -50,15 +97,18 @@ function show(state) {
     return;
   }
   $('title').textContent = state.accounts.length ? (count ? `${count} unread` : 'All caught up') : 'Gmail';
-  say(state.status === 'offline' ? 'Gmail can’t be reached right now. Trying again soon.' : '');
+  say(state.status === 'offline' ? 'Gmail can’t be reached right now. Trying again soon.' : trouble);
+  if (allow !== null && state.status !== 'offline') $('note').append(make('button', { type: 'button', className: 'wide', textContent: 'Open Gmail’s approval page', onclick: () => go({ type: 'allow', index: allow }) }));
   box.replaceChildren(...state.accounts.flatMap((account) => [
     make('button', { type: 'button', className: 'account', title: 'Open this inbox', onclick: () => go({ type: 'inbox', index: account.index }) },
       make('span', { textContent: account.email || 'Gmail' }), ...(account.unread ? [make('b', { textContent: account.unread })] : ['Open'])),
-    ...account.mails.map(mailRow),
+    ...listed(account).map((mail) => mailRow(mail, account)),
     ...(account.unread > account.mails.length ? [make('button', { type: 'button', className: 'wide', textContent: `${account.unread - account.mails.length} more in Gmail`, onclick: () => go({ type: 'inbox', index: account.index }) })] : []),
   ]));
   box.scrollTop = at;
 }
+
+const draw = async () => show((await api.storage.session.get('mail')).mail);
 
 const settings = await readSettings();
 const save = (key, value) => { settings[key] = value; return api.storage.local.set({ [key]: value }); };
@@ -81,6 +131,23 @@ $('looks').append(...Object.entries(LOOKS).map(([id, [name, fill]]) => {
   return b;
 }));
 wear();
+$('version').textContent = `Version ${api.runtime.getManifest().version}`;
+$('try').onclick = async () => {
+  const result = await send({ type: 'note' });
+  $('tried').textContent = result === 'ok' ? 'Sent. If nothing appeared, turn on notifications for this browser in your system’s settings, and turn off Do not disturb.'
+    : 'The browser isn’t allowed to show notifications.';
+  $('tried').hidden = false;
+};
+// With the browser zoomed in, a popup gets less room than 600 px. Once it has stopped growing, the list is fitted to what there is.
+let settle;
+const fit = () => {
+  clearTimeout(settle);
+  settle = setTimeout(() => {
+    if (document.documentElement.scrollHeight > innerHeight && innerHeight > 250) document.querySelector('main').style.maxHeight = `${innerHeight - 20}px`;
+  }, 150);
+};
+new ResizeObserver(fit).observe(document.body);
+addEventListener('resize', fit);
 $('gear').onclick = () => {
   const open = $('settings').hidden;
   $('settings').hidden = !open;
@@ -95,5 +162,5 @@ const again = async () => {
 $('again').onclick = again;
 
 api.storage.onChanged.addListener((changes, area) => { if (area === 'session' && changes.mail) show(changes.mail.newValue); });
-show((await api.storage.session.get('mail')).mail);
+await draw();
 again();

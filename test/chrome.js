@@ -71,6 +71,51 @@ try {
   await page.getByText('Henrik Dahl').waitFor();
   assert.equal((await worker.evaluate(() => chrome.alarms.getAll()))[0].periodInMinutes, 1);
 
+  // Actions: the email leaves the list although the feed still has it.
+  const row = (words) => page.locator('.row', { hasText: words });
+  const deal = async (words, what) => { await row(words).hover(); await row(words).getByRole('button', { name: new RegExp(`^${what}`) }).click(); };
+  await row('Henrik Dahl').hover();
+  await page.screenshot({ path: `shots/${channel}-6-actions.png` });
+  await deal('Henrik Dahl', 'Mark as read');
+  await page.locator('.row.read', { hasText: 'Henrik Dahl' }).waitFor();
+  assert.equal(await row('Henrik Dahl').locator('.acts, em').count(), 0);
+  await page.getByRole('heading', { name: '25 unread' }).waitFor();
+  await page.screenshot({ path: `shots/${channel}-9-read.png` });
+  await page.getByRole('button', { name: 'Check now' }).click();
+  await page.locator('#again:not(.busy)').waitFor();
+  assert.equal(await page.locator('.row:not(.read)', { hasText: 'Henrik Dahl' }).count(), 0, 'stays read after a check');
+  assert.equal((await button()).title, '25 unread emails');
+  await deal('Ana Ilić', 'Delete');
+  await deal('Tara Okafor', 'Report spam');
+  await page.getByRole('heading', { name: '23 unread' }).waitFor();
+  assert.deepEqual(gmail.acted, [{ index: 0, code: 3, thread: '9' }, { index: 0, code: 9, thread: '2' }, { index: 1, code: 7, thread: '4' }]);
+  // Refused once: a new key helps. Refused again: the email stays, with a message.
+  gmail.refuse = 1;
+  await deal('City Library', 'Mark as read');
+  await page.locator('.row.read', { hasText: 'City Library' }).waitFor();
+  gmail.refuse = 2;
+  await deal('Jonas Weber', 'Delete');
+  await page.getByText('didn’t accept that. Reason: Invalid action token.').waitFor();
+  assert.equal(await row('Jonas Weber').count(), 1);
+  assert.equal(gmail.acted.length, 4);
+  await page.screenshot({ path: `shots/${channel}-7-refused.png` });
+  gmail.refuse = 0;
+  // Gmail wants an approval first.
+  gmail.approved = false;
+  await deal('Jonas Weber', 'Delete');
+  await page.getByText('wants your approval once').waitFor();
+  await page.screenshot({ path: `shots/${channel}-8-approval.png` });
+  assert.equal(await row('Jonas Weber').count(), 1);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= 600), 'fits without a second scrollbar');
+  await page.getByRole('button', { name: 'approval page' }).click();
+  await until(() => gmail.opened.includes('/mail/u/0/spreauth'), 'the approval page');
+  gmail.approved = true;
+  page = await popup();
+  await page.locator('#again:not(.busy)').waitFor();
+  gmail.accounts[0].mails = gmail.accounts[0].mails.filter((m) => m.from === 'Jonas Weber');
+  gmail.accounts[0].unread = 22;
+  gmail.accounts[1].mails = [];
+
   // A click opens that email in Gmail; the account line goes to its own inbox.
   gmail.opened.length = 0;
   await page.getByText('Site plan, second pass').click();
@@ -86,8 +131,8 @@ try {
   gmail.down = true;
   await page.getByRole('button', { name: 'Check now' }).click();
   await page.getByText('can’t be reached').waitFor();
-  assert.equal(await page.locator('.mail').count(), 5);
-  assert.match((await button()).title, /26 unread emails \(Gmail/);
+  assert.equal(await page.locator('.mail').count(), 1);
+  assert.match((await button()).title, /22 unread emails \(Gmail/);
   gmail.down = false;
 
   // Settings are kept, and emails are not written to disk.
@@ -95,7 +140,16 @@ try {
   await page.getByRole('switch', { name: /Show sender/ }).click();
   await page.getByLabel('Check for mail').selectOption('5');
   await page.getByRole('button', { name: 'Sunset' }).click();
+  const before = (await notes()).length;
+  await page.getByRole('button', { name: 'Show one' }).click();
+  await page.getByText('Sent. If nothing appeared').waitFor();
+  assert.equal((await notes()).length, before + 1);
+  await page.getByText('Version 0.').waitFor();
   await page.screenshot({ path: `shots/${channel}-3-settings.png` });
+  // Zoomed in, there is less room: still one scrollbar.
+  await page.setViewportSize({ width: 390, height: 440 });
+  await until(() => page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'the popup to fit');
+  await page.setViewportSize({ width: 390, height: 600 });
   await until(async () => (await worker.evaluate(() => chrome.alarms.getAll()))[0].periodInMinutes === 5, 'the new interval');
   assert.deepEqual(await worker.evaluate(() => chrome.storage.local.get()), { details: false, every: 5, look: 'sunset' });
   await page.reload();

@@ -8,10 +8,10 @@ const b = await chromium.launch({ channel: 'chrome' });
 for (const [name, look, gear] of [['art-mail', 'night'], ['art-settings', 'sunset', 1], ['art-sunset', 'sunset']]) {
   const p = await b.newPage({ viewport: { width: 390, height: 560 }, deviceScaleFactor: 2 });
   await p.addInitScript(({ look }) => {
-    const m = (from, subject, preview, h) => ({ id: subject, from, address: from, subject, preview, at: new Date().setHours(10, 17) - h * 36e5, link: '' });
+    const m = (from, subject, preview, h) => ({ id: subject, thread: '1', from, address: from, subject, preview, at: new Date().setHours(10, 17) - h * 36e5, link: '' });
     const mail = { status: 'ok', accounts: [{ index: 0, email: 'mila@example.test', unread: 5, mails: [m('Jonas Weber', 'Site plan, second pass', 'Hi Mila, I moved the entrance to the north side so the path no longer', 0), m('Ridge & Pine', 'Three huts, one weekend', 'Snow is holding above 1,400 m and the trail is open', 1.4), m('Tara Okafor', 'Thursday moved to 14:00', 'The client asked for an hour later. Same room, and', 2.4), m('Ana Ilić', 'Nedelja kod mame?', 'Ćao Mila, da li dolazite u nedelju? Pravim pitu od', 5), m('City Library', 'Your reservation is ready', 'The book you reserved is waiting at the front desk', 50)] }, { index: 1, email: 'studio@example.test', unread: 3, mails: [] }] };
     const no = { addListener() {} };
-    window.chrome = { runtime: { sendMessage: async () => true }, storage: { onChanged: no, local: { get: async (d) => ({ ...d, look }), set: async () => {} }, session: { get: async () => ({ mail }) } } };
+    window.chrome = { runtime: { sendMessage: async () => true, getManifest: () => ({ version: '1.0' }) }, storage: { onChanged: no, local: { get: async (d) => ({ ...d, look }), set: async () => {} }, session: { get: async () => ({ mail }) } } };
     globalThis.browser = window.chrome;
   }, { look });
   await p.goto(`http://127.0.0.1:${s.address().port}/popup.html`); await p.locator('.mail').first().waitFor(); if (gear) await p.click('#gear'); await p.waitForTimeout(300);

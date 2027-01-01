@@ -11,11 +11,15 @@ The extension asks `mail.google.com` for Gmail's own list of unread emails, usin
 - your Gmail address and the number of unread emails
 - for the newest unread emails: the sender's name and address, the subject, the first words, the time and a link to the email
 
+When you press **Mark as read**, **Report spam** or **Delete** on an email, the extension also reads Gmail's page key and Gmail's own action token (a cookie named `GMAIL_AT`), and sends them back to Gmail with the request. It looks at no other cookie, and does not save the key or the token.
+
 It never sees or asks for your password.
 
 ## What it does with it
 
 It shows the number on the toolbar button, the newest emails when you click the button, and a notification when new mail arrives. You can turn notifications off, or hide the sender and subject in them. Notifications are shown by your browser and operating system, which may keep them in their own notification list.
+
+It changes an email only when you press one of those three buttons. Delete moves the email to Gmail's Trash.
 
 It uses this information for nothing else.
 
@@ -32,7 +36,8 @@ The use of information received from Google follows the [Chrome Web Store User D
 
 ## Permissions
 
-- **mail.google.com**: to read the list of unread emails
+- **mail.google.com**: to read the list of unread emails, and to mark as read, delete or report the ones you choose
+- **Cookies**: to read Gmail's action token, which Gmail requires for those three buttons
 - **Alarms**: to check for new mail every 1, 5 or 15 minutes
 - **Notifications**: to tell you about new mail
 - **Storage**: to remember your settings, and the newest emails while the browser is open

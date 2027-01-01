@@ -10,7 +10,8 @@
 [hidden] { display: none !important; }
 /* On body, because Chrome makes the text of extension pages smaller there. */
 body { font: 15px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--text); width: 390px; padding: 10px; background: var(--look, #0b1a30); }
-main { padding: 14px 12px; border-radius: 20px; background: rgba(9, 22, 44, .74); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+/* Browsers show at most 600 px, so only the list inside scrolls. */
+main { display: flex; flex-direction: column; max-height: 578px; padding: 14px 12px; border-radius: 20px; background: rgba(9, 22, 44, .74); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
 button, select { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 header { display: flex; align-items: center; gap: 6px; padding: 0 4px 10px; }
@@ -18,17 +19,36 @@ h1 { flex: 1; font-size: 21px; font-weight: 700; }
 header button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 18px; background: var(--fill); }
 header button:hover, header button[aria-expanded="true"] { background: var(--fill-strong); }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.busy svg { animation: turn 1s linear infinite; }
+#again.busy svg { animation: turn 1s linear infinite; }
 @keyframes turn { to { rotate: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .busy svg { animation: none; opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { #again.busy svg { animation: none; opacity: .5; } }
 #note { padding: 4px 6px 12px; color: var(--soft); }
-#mails { max-height: 430px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; }
+header, #note { flex: none; }
+#settings { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; }
+#try { padding: 7px 14px; border-radius: 16px; background: var(--fill-strong); }
+#version { display: block; padding: 8px 6px 0; color: var(--soft); font-size: 12.5px; }
+#mails { min-height: 0; max-height: 430px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; }
 .account { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border-radius: 12px; text-align: left; color: var(--soft); }
 .account:hover { background: var(--fill); }
 .account span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account b { padding: 1px 9px; border-radius: 11px; background: var(--accent); color: #10213c; }
 .mail { display: grid; grid-template-columns: 38px 1fr auto; column-gap: 10px; width: 100%; padding: 9px 8px; border-radius: 14px; text-align: left; }
 .mail:hover { background: var(--fill); }
+.row { position: relative; }
+.row.busy { opacity: .45; }
+.row.read { opacity: .55; }
+.mail em { position: absolute; right: 10px; top: 36px; width: 10px; height: 10px; border-radius: 5px; background: var(--accent); }
+.row:hover .mail em, .row:focus-within .mail em { top: 42px; }
+.row:not(.read) .mail span { padding-right: 20px; font-weight: 650; }
+/* The buttons take the place of the time while the mouse or the keyboard is on the email. */
+.acts { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; opacity: 0; pointer-events: none; }
+.row:hover .acts, .row:focus-within .acts { opacity: 1; pointer-events: auto; }
+.row:hover .mail, .row:focus-within .mail { background: var(--fill); }
+.row:hover .mail strong, .row:focus-within .mail strong { padding-right: 66px; }
+.row:hover time, .row:focus-within time { visibility: hidden; }
+.acts button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 16px; background: #33415c; }
+.acts button:hover { background: var(--accent); color: #10213c; }
+@media (hover: none) { .acts { position: static; justify-content: flex-end; opacity: 1; pointer-events: auto; } }
 .mail i { grid-row: 1 / 4; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 19px; font-style: normal; font-weight: 700; }
 .mail span, .mail strong, .mail small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mail strong { font-weight: 650; }

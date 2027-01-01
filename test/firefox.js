@@ -106,6 +106,10 @@ try {
   await until(async () => /message_id=9&/.test(await run('return document.body.getAttribute("data-note")')), 'a notification');
   assert.equal((await run('return browser.alarms.getAll()'))[0].periodInMinutes, 1);
 
+  await run("[...document.querySelectorAll('.row')].find((r) => r.innerText.includes('Henrik Dahl')).querySelector('[title=Delete]').click()");
+  await until(async () => !(await run('return document.body.innerText')).includes('Henrik Dahl'), 'the email to leave');
+  assert.deepEqual(gmail.acted, [{ index: 0, code: 9, thread: '9' }]);
+
   gmail.down = true;
   await again();
   await seen('can’t be reached');

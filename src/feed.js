@@ -22,7 +22,7 @@ export function gmailLink(link) {
   }
 }
 
-/** { email, unread, mails: [{ id, subject, preview, from, address, at, link }] }, newest first. Throws if this is not a feed. */
+/** { email, unread, mails: [{ id, thread, subject, preview, from, address, at, link }] }, newest first. Throws if this is not a feed. */
 export function parseFeed(xml, index = 0) {
   if (!/<feed[\s>]/.test(xml)) throw new Error('Not a Gmail feed');
   const head = xml.split(/<entry[\s>]/, 1)[0];
@@ -34,14 +34,17 @@ export function parseFeed(xml, index = 0) {
     const author = inside(entry, 'author');
     const href = entry.match(/<link\s[^>]*?href="([^"]*)"/)?.[1] ?? '';
     const address = text(author, 'email');
+    const link = gmailLink(decode(href));
+    const thread = link ? new URL(link).searchParams.get('message_id') ?? '' : '';
     return {
       id: text(entry, 'id'),
+      thread: /^[\da-f]+$/i.test(thread) ? thread : null, // what actions need; without it there are no buttons
       subject: text(entry.replace(/<author>[\s\S]*?<\/author>/, ''), 'title'),
       preview: text(entry, 'summary'),
       from: text(author, 'name') || address,
       address,
       at: Date.parse(text(entry, 'issued')) || 0,
-      link: gmailLink(decode(href)) ?? inboxUrl(index),
+      link: link ?? inboxUrl(index),
     };
   });
   return { email, unread, mails: mails.sort((a, b) => b.at - a.at) };

@@ -18,8 +18,8 @@
     <td width="50%" valign="top"><img src=".github/assets/settings.webp" alt="Settings for notifications, how often to check, and colors"></td>
   </tr>
   <tr>
-    <td valign="top"><b>Your newest emails, one click away</b><br>Click one to open it in Gmail. Signed in to several accounts? You see them all.</td>
-    <td valign="top"><b>Quiet, and in your colors</b><br>Notifications can hide the sender and subject. Pick one of eight backgrounds.</td>
+    <td valign="top"><b>Your newest emails, one click away</b><br>Click one to open it in Gmail, or mark it as read, delete it or report spam right there. Signed in to several accounts? You see them all.</td>
+    <td valign="top"><b>Quiet, and in your colors</b><br>New mail shows up in the corner of your screen. Notifications can hide the sender and subject. Pick one of eight backgrounds.</td>
   </tr>
 </table>
 
@@ -27,6 +27,7 @@
 
 - It uses the Gmail you are signed in to in the browser. It **never asks for a password**.
 - It can only reach `mail.google.com`. Nothing is sent anywhere else.
+- It changes an email only when you press a button on it. Deleted emails go to Gmail's Trash. For some accounts Gmail asks for your approval once before these buttons work.
 - Emails are kept in memory and are gone when the browser closes. Only your settings are saved. [Privacy policy](PRIVACY.md)
 
 ## Installing
@@ -62,6 +63,8 @@ The browser tests need `openssl`. They use empty temporary profiles, not your ow
 [Privacy policy](PRIVACY.md) · [Texts and pictures for the stores](store/LISTING.md)
 
 Gmail's feed of unread emails (`/mail/u/0/feed/atom`) lists up to about 20 emails per account and covers the inbox.
+
+Google does not document the requests behind mark as read, delete and report spam (`src/act.js`), so a change at Gmail can break them. The list keeps working without them. Their shape was learned from [Notifier for Gmail](https://github.com/inbasic/ignotifier).
 
 </details>
 

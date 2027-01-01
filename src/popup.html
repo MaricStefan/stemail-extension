@@ -15,8 +15,10 @@
   <section id="settings" aria-label="Settings" hidden>
     <label class="option"><span>Notifications<small>When new mail arrives</small></span><input type="checkbox" role="switch" id="notify"></label>
     <label class="option"><span>Show sender and subject<small>Turn off to keep notifications private</small></span><input type="checkbox" role="switch" id="details"></label>
+    <div class="option"><span>Try a notification<small id="tried" role="status" hidden></small></span><button id="try" type="button">Show one</button></div>
     <label class="option"><span>Check for mail</span><select id="every"><option value="1">Every minute</option><option value="5">Every 5 minutes</option><option value="15">Every 15 minutes</option></select></label>
     <div id="looks" role="group" aria-label="Colors"></div>
+    <small id="version"></small>
   </section>
 </main>
 <script type="module" src="popup.js"></script>
