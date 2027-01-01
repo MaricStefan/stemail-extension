@@ -27,7 +27,7 @@
 
 - It uses the Gmail you are signed in to in the browser. It **never asks for a password**.
 - It can only reach `mail.google.com`. Nothing is sent anywhere else.
-- Emails are kept in memory and are gone when the browser closes. Only your settings are saved.
+- Emails are kept in memory and are gone when the browser closes. Only your settings are saved. [Privacy policy](PRIVACY.md)
 
 ## Installing
 
@@ -58,6 +58,8 @@ npm run test:firefox   # hidden Firefox with a pretend Gmail
 ```
 
 The browser tests need `openssl`. They use empty temporary profiles, not your own browser.
+
+[Privacy policy](PRIVACY.md) · [Texts and pictures for the stores](store/LISTING.md)
 
 Gmail's feed of unread emails (`/mail/u/0/feed/atom`) lists up to about 20 emails per account and covers the inbox.
 
