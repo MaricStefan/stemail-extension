@@ -14,7 +14,8 @@ for (const [name, look, gear] of [['art-mail', 'night'], ['art-settings', 'sunse
     window.chrome = { runtime: { sendMessage: async () => true, getManifest: () => ({ version: '1.0' }) }, storage: { onChanged: no, local: { get: async (d) => ({ ...d, look }), set: async () => {} }, session: { get: async () => ({ mail }) } } };
     globalThis.browser = window.chrome;
   }, { look });
-  await p.goto(`http://127.0.0.1:${s.address().port}/popup.html`); await p.locator('.mail').first().waitFor(); if (gear) await p.click('#gear'); await p.waitForTimeout(300);
+  await p.goto(`http://127.0.0.1:${s.address().port}/popup.html`); await p.locator('.mail').first().waitFor(); if (gear) await p.click('#gear'); else await p.locator('.mail').nth(1).hover(); // shows the three buttons
+  await p.addStyleTag({ content: '#version { display: none }' }); await p.waitForTimeout(300);
   await p.locator('body').screenshot({ path: `shots/${name}.png` }); 
 }
 
@@ -29,7 +30,7 @@ const slide = (title, line, popup) => page(1280, 800, `<div style="position:abso
 const pop = (name) => `<img class="pop" src="${at(`shots/${name}.png`)}" width="480" style="top:50%;transform:translateY(-50%)">`;
 mkdirSync('store', { recursive: true });
 for (const [name, w, h, html] of [
-  ['1-mail', 1280, 800, slide('Your newest emails, one click away', 'Click one to open it in Gmail. All your Gmail accounts in one list.', pop('art-mail'))],
+  ['1-mail', 1280, 800, slide('Your newest emails, one click away', 'Open it in Gmail, or mark it as read, delete it or report spam right there.', pop('art-mail'))],
   ['2-number', 1280, 800, page(1280, 800, `<div style="position:absolute;inset:150px 84px 0;text-align:center"><div style="padding-left:26px">${numbers}</div><h1 style="margin-top:56px">A number you can read</h1><p>The toolbar button turns into your unread count.</p></div>`)],
   ['3-settings', 1280, 800, slide('Quiet, and in your colors', 'Hide the sender and subject in notifications. Pick one of eight backgrounds.', pop('art-settings'))],
   ['tile-440x280', 440, 280, page(440, 280, `<div style="position:absolute;inset:44px 0 0;text-align:center"><img src="${logo}" width="84"><h1 style="font-size:40px;margin-top:10px">Stemail for Gmail</h1></div>`)],
