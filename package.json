@@ -1,6 +1,6 @@
 {
   "name": "stemail-for-gmail",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Unread Gmail on your browser's toolbar.",
   "private": true,
   "type": "module",

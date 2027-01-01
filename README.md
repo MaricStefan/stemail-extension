@@ -8,7 +8,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/github/v/release/MaricStefan/stemail-extension?label=version&color=b8436f&style=flat-square" alt="Latest version">
-  <img src="https://img.shields.io/badge/size-28%20KB-b8436f?style=flat-square" alt="28 KB">
+  <img src="https://img.shields.io/badge/size-46%20KB-b8436f?style=flat-square" alt="46 KB">
   <img src="https://img.shields.io/badge/password-never%20asked-b8436f?style=flat-square" alt="Never asks for a password">
 </p>
 
